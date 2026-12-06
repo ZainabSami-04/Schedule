@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Schedule Builder</title>
+<style>
+:root{--bg:#faf6f0;--fg:#2b2118;--card:#fff;--line:#e8e0d6;--acc:#8a4b14;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1a17;--fg:#f0e8df;--card:#2a2622;--line:#443d36;--acc:#e9a35f}}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif;padding:12px}
+h1{font-size:20px;margin:0 0 8px}button{font:inherit;cursor:pointer;color:inherit}
+.tabs button{padding:8px 14px;border:1px solid var(--line);background:var(--card);border-radius:8px 8px 0 0}.tabs button.on{background:var(--acc);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}.hd{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;align-items:center}.lst{font-size:11px;opacity:.75;margin:4px 0}
+.ok{color:#1e8449}.bad{color:#c0392b}
+.g{display:grid;grid-template-columns:22px repeat(5,1fr);gap:1px;font-size:10px}.g b{text-align:center;font-weight:600;padding:2px 0}
+.ax{position:relative}.ax i{position:absolute;right:2px;font-style:normal;opacity:.55;transform:translateY(-50%)}
+.col{position:relative;background:linear-gradient(var(--line) 1px,transparent 1px) var(--card)}.col u{position:absolute;left:0;right:0;border-top:1px dashed #e33}
+.b{position:absolute;left:1px;right:1px;color:#fff;border-radius:3px;font-size:8px;line-height:1.1;overflow:hidden;padding:1px 2px;box-sizing:border-box}
+.gh{opacity:.6;outline:2px dashed var(--fg);z-index:2}
+.ex{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}#opts{flex:1 1 340px;min-width:0}#exg{flex:0 0 min(440px,100%);position:sticky;top:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}
+.cs{margin-bottom:12px}.cs h3{margin:6px 0;font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 8px;text-align:left;font-size:12px}.chip small{display:block;opacity:.7}.chip.on{outline:2px solid var(--acc);background:var(--acc);color:#fff}.chip.np{opacity:.75}.lt{color:#d9822b}
+.mut{opacity:.7;font-size:12px}select,.top button{padding:4px 8px;border:1px solid var(--line);background:var(--card);border-radius:6px}
+:root{--bg:#f6efe1;--fg:#4a1f31;--card:#fffaf2;--line:#e3d6bf;--acc:#933b5b;--sh:0 4px 14px rgba(147,59,91,.16)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#261820;--fg:#f1e6d3;--card:#35222c;--line:#5a4350;--acc:#b5728a;--sh:0 4px 14px rgba(0,0,0,.45)}}
+body{max-width:1200px;margin:0 auto}
+.hero{background:linear-gradient(135deg,#933b5b,#b5728a);color:#fff;border-radius:18px;padding:16px 20px;margin-bottom:12px;box-shadow:var(--sh)}.hero::after{content:"";display:block;height:6px;margin-top:12px;border-radius:3px;background:linear-gradient(90deg,#933b5b 20%,#b5728a 0 40%,#aabaae 0 60%,#e3d6bf 0 80%,#9f9679 0)}
+.hero h1{margin:0;font-size:22px}.hero p{margin:4px 0 0;opacity:.92;font-size:13px}
+.tabs{display:flex;gap:8px;margin-bottom:4px}.tabs button{border-radius:999px;padding:8px 18px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:var(--sh)}
+.card{border-radius:16px;box-shadow:var(--sh);transition:transform .15s}.card:hover{transform:translateY(-2px)}.card:first-child{border:2px solid #aabaae}
+.hd>b:first-child{background:var(--acc);color:#fff;border-radius:999px;padding:1px 9px}
+.chip{border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.1);transition:.12s}.chip:hover{border-color:var(--acc);transform:translateY(-1px)}
+.chip.on{background:var(--acc);border-color:var(--acc);outline:none}.chip.on small,.chip.on .lt{color:#fff}
+#exg{border-radius:16px;box-shadow:var(--sh)}
+.b{border-radius:5px;box-shadow:0 1px 2px rgba(0,0,0,.25);font-weight:600}
+.ok{color:#4f7a62}.bad{color:#c0504d}.lt{color:#9a7b2f}
+.cs h3{padding-left:8px;border-left:5px solid currentColor}
+select{border-radius:8px}
+</style></head><body>
+<div class=hero><h1>📅 Schedule Builder</h1><p>ITCS107 · ITCS258 or ITNE233 · STAT273 · CHEMY101 · ARAB110</p></div>
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">Ranked schedules</button><button id="t2" onclick="tab(2)">Build step by step</button></div>
+<div id="rk" style="padding-top:10px"></div>
+<div id="exw" class="ex" style="display:none;padding-top:10px"><div id="opts"></div><div id="exg"></div></div>
+<script>
+const N=['ITCS107','ITCS258','STAT273','CHEMY101','ARAB110'];
+const COL={ITCS107:'#933b5b',ITCS258:'#6e917c',ITNE233:'#b5728a',STAT273:'#8a8160',CHEMY101:'#4f9a9a',ARAB110:'#6b2a45'};
+const P={ITCS107:[1,2,3,4],ITCS258:[1,3,4,5,6],STAT273:[1,2,3,4,5,6],CHEMY101:[26,27,4,5,6,1,2,3],ARAB110:[1],ITNE233:[3,4,1,2]};
+const R={
+ITCS107:`1|Amal|MW0800-0915|H1100-1240
+2|Al-Safar|W1100-1240|UTH1200-1250
+3|Al-Safar|MW1300-1415|M1100-1240
+4|Alya|UTH1000-1050|W1100-1240
+5|Huda|UTH1400-1450|U0900-1040
+6|Huda|MW1430-1545|H1300-1440
+7|TBA|UTH0900-0950|T1300-1440
+8|TBA|UTH1000-1050|M0900-1040
+9|TBA|UTH1200-1250|M1100-1240
+10|TBA|MW0800-0915|U1300-1440
+11|TBA|MW0930-1045|W1300-1440
+12|TBA|UTH0900-0950|T1300-1440
+13|TBA|MW0800-0915|H0900-1040
+14|TBA|UTH1000-1050|M1100-1240
+15|TBA|UTH1200-1250|T0900-1040
+16|TBA|H1300-1440|MW0930-1045
+17|TBA|MW1300-1415|W1100-1240
+18|TBA|MW1300-1415|U1300-1440`,
+ITCS258:`1|Muhammed|UTH0800-0850
+2|Riadh|UTH0900-0950
+3|Al-Safar|UTH0900-0950
+4|Muhammed|UTH1100-1150
+5|Muhammed|UTH0900-0950
+6|Riadh|MW1300-1415`,
+STAT273:`1|Aseel|MW0800-0915
+2|Aseel|MW0930-1045
+3|Aseel|MW1300-1415
+4|Aseel|MW1430-1545
+5|Alagammai|UTH1400-1450
+6|Alagammai|UTH1500-1550`,
+CHEMY101:`1|Remabai|UTH0800-0850|U1300-1440
+2|Remabai|UTH0800-0850|U1300-1440
+3|Remabai|UTH0800-0850|H1300-1440
+4|Muna|UTH0900-0950|H1300-1440
+5|Muna|UTH0900-0950|U1300-1440
+6|Muna|UTH0900-0950|U1300-1440
+7|Osama|UTH0900-0950|M0800-0940
+8|Osama|UTH0900-0950|M0800-0940
+9|Osama|UTH0900-0950|W0800-0940
+10|Layla|UTH1000-1050|W0800-0940
+11|Layla|UTH1000-1050|W0800-0940
+12|Layla|UTH1000-1050|W0800-0940
+13|Osama|UTH1100-1150|H1300-1440
+14|Osama|UTH1100-1150|T1300-1440
+15|Osama|UTH1100-1150|T1300-1440
+16|Abdulla|UTH1200-1250|T1300-1440
+17|Abdulla|UTH1200-1250|T1600-1740
+18|Abdulla|UTH1200-1250|T1600-1740
+19|Ezzat|UTH1300-1350|U0800-0940
+20|Ezzat|UTH1300-1350|U0800-0940
+21|Ezzat|UTH1300-1350|U0800-0940
+22|Layla|UTH1300-1350|W0800-0940
+23|Layla|UTH1300-1350|U0800-0940
+24|Layla|UTH1300-1350|U0800-0940
+25|Remabai|MW0800-0915|H1300-1440
+26|Remabai|MW0800-0915|T0800-0940
+27|Remabai|MW0800-0915|H0800-0940
+28|Ali Hassain|MW0930-1045|H0800-0940
+29|Ali Hassain|MW0930-1045|H0800-0940
+30|Ali Hassain|MW0930-1045|H0800-0940
+31|Osama|MW1300-1415|U1600-1740
+32|Osama|MW1300-1415|U1600-1740
+33|Osama|MW1300-1415|U1600-1740
+34|Ali Hassain|MW1300-1415|H1300-1440
+35|Ali Hassain|MW1300-1415|H1300-1440
+36|Ali Hassain|MW1300-1415|H1300-1440
+37|Wael|MW1430-1545|H0800-0940
+38|Wael|MW1430-1545|M0800-0940
+39|Wael|MW1430-1545|M0800-0940
+40|Kheireddine|MW1430-1545|T0800-0940
+41|Kheireddine|MW1430-1545|T0800-0940
+42|Kheireddine|MW1430-1545|T0800-0940`,
+ARAB110:`1|Arabi|MW2100-2215`,
+ITNE233:`1|Balbis|UTH0900-0950|U1200-1340
+2|Balbis|UTH1000-1050|W1300-1440
+3|Aysha|MW0800-0915|M1100-1240
+4|Aysha|MW0930-1045|M1300-1440
+5|Alomari|UTH0900-0950|W1100-1240
+6|Alomari|MW0800-0915|T1400-1540
+7|Alomari|UTH1100-1150|U1300-1440`};
+const DI={U:0,M:1,T:2,W:3,H:4},DN=['Sun','Mon','Tue','Wed','Thu'];
+const pad=n=>String(n).padStart(2,'0'),hm=m=>Math.floor(m/60)+'h '+m%60+'m';
+const fmt=x=>x.replace(/^([A-Z]+)(\d\d)(\d\d)-(\d\d)(\d\d)$/,'$1 $2:$3–$4:$5');
+const S={};
+for(const c in R)S[c]=R[c].split('\n').map(l=>{const[n,w,...m]=l.split('|');return{c,n:+n,w,m:m.map(x=>{const[,d,s,e]=x.match(/([A-Z]+)(\d{4})-(\d{4})/),t=v=>+v.slice(0,2)*60+ +v.slice(2);return{d:[...d].map(z=>DI[z]),s:t(s),e:t(e),x:fmt(x)}})}});
+const cf=(a,b)=>a.m.some(p=>b.m.some(q=>p.d.some(d=>q.d.includes(d))&&p.s<q.e&&q.s<p.e));
+function met(L){let late=0,gap=0;const dy=[[],[],[],[],[]];
+for(const s of L){if(s.c=='ARAB110')continue;for(const p of s.m){if(p.e>900)late++;p.d.forEach(d=>dy[d].push(p))}}
+dy.forEach(a=>{a.sort((x,y)=>x.s-y.s);for(let i=1;i<a.length;i++)gap+=Math.max(0,a[i].s-a[i-1].e)});return{late,gap}}
+const blk=(s,p,k,g)=>`<div class="b${g?' gh':''}" style="top:${(p.s-480)*k}px;height:${(p.e-p.s)*k}px;background:${COL[s.c]}">${s.c}-${pad(s.n)}</div>`;
+function grid(L,k,gh){const H=870*k;
+let h=`<div class=g><div></div>${DN.map(d=>`<b>${d}</b>`).join('')}<div class=ax style="height:${H}px">${[8,10,12,14,16,18,20,22].map(t=>`<i style="top:${(t*60-480)*k}px">${t}</i>`).join('')}</div>`;
+for(let d=0;d<5;d++){h+=`<div class=col style="height:${H}px;background-size:100% ${60*k}px"><u style="top:${420*k}px"></u>`;
+for(const s of L)s.m.forEach(p=>{if(p.d.includes(d))h+=blk(s,p,k,0)});
+if(gh)gh.m.forEach(p=>{if(p.d.includes(d))h+=blk(gh,p,k,1)});h+='</div>'}
+return h+'</div>'}
+const badge=o=>`<span class="${o.late?'bad':'ok'}">${o.late?o.late+' class'+(o.late>1?'es':'')+' end after 15:00':'✓ All end by 15:00'}</span><span>· Breaks: ${hm(o.gap)}</span>`;
+// ranked
+const all=[];[N,N.map(c=>c=='ITCS258'?'ITNE233':c)].forEach(NN=>(function go(i,cur){if(i==NN.length){all.push({L:cur.slice(),alt:NN!=N,rank:cur.reduce((a,s)=>a+P[s.c].indexOf(s.n),0)+(NN!=N?10:0),...met(cur)});return}
+for(const n of P[NN[i]]){const s=S[NN[i]].find(x=>x.n==n);if(cur.every(o=>!cf(o,s))){cur.push(s);go(i+1,cur);cur.pop()}}})(0,[]));
+let mode='t',shown=12,vf='b';
+function renderRank(){const a=all.filter(o=>vf=='b'||(vf=='a')!=o.alt).sort(mode=='t'?(x,y)=>x.late-y.late||x.gap-y.gap||x.rank-y.rank:(x,y)=>x.rank-y.rank||x.late-y.late||x.gap-y.gap);
+rk.innerHTML=`<p><b>${a.length}</b> conflict-free schedules. Show: <select onchange="vf=this.value;shown=12;renderRank()"><option value=b ${vf=='b'?'selected':''}>ITCS258 or ITNE233</option><option value=a ${vf=='a'?'selected':''}>ITCS258 only</option><option value=n ${vf=='n'?'selected':''}>ITNE233 only</option></select> Sort: <select onchange="mode=this.value;shown=12;renderRank()"><option value=t ${mode=='t'?'selected':''}>Finish early → short breaks → section preference</option><option value=p ${mode=='p'?'selected':''}>Section preference → finish early → short breaks</option></select></p><p class=mut>Red dashed line = 15:00. ARAB110 (Mon/Wed 21:00) is the only section, so it is left out of the finish-time and break counts.</p><div class=cards>`+
+a.slice(0,shown).map((o,i)=>`<div class=card><div class=hd><b>#${i+1}</b>${badge(o)}</div><div class=lst>${o.L.map(s=>s.c+' '+pad(s.n)).join(' · ')}</div>${grid(o.L,.4)}</div>`).join('')+'</div>'+(a.length>shown?`<p><button onclick="shown+=12;renderRank()" class=chip>Show more</button></p>`:'')}
+// explorer
+const sel={};let gh=null;
+let alt=false;const EN=()=>N.map(c=>c=='ITCS258'&&alt?'ITNE233':c);const cur=()=>EN().map(c=>sel[c]&&S[c].find(s=>s.n==sel[c])).filter(Boolean);
+function drawG(){const L=cur();exg.innerHTML=`<div class=hd><b>Your schedule</b>${L.length?badge(met(L)):''}</div><div class=lst>${L.map(s=>s.c+' '+pad(s.n)).join(' · ')||'Pick a section to start'}</div>${grid(L,.7,gh)}<p><button class=chip onclick="for(const k in sel)delete sel[k];drawO();drawG()">Reset</button></p>`}
+function drawO(){let h='<p class=mut>Add subjects in this order. Only sections that don’t clash with what you’ve picked are shown. ★ = your preferred list (best first); <span class=lt>orange</span> = ends after 15:00. Hover to preview.</p>';
+EN().forEach((c,i)=>{const oth=EN().filter(x=>x!=c&&sel[x]).map(x=>S[x].find(s=>s.n==sel[x]));
+const o=S[c].filter(s=>oth.every(t=>!cf(t,s))).sort((a,b)=>{const x=P[c].indexOf(a.n),y=P[c].indexOf(b.n);return(x<0?99:x)-(y<0?99:y)||a.n-b.n});
+h+=`<div class=cs><h3 style="color:${COL[c]}">${i+1}. ${c}${i==1?` <button class=chip onclick="alt=!alt;delete sel.ITCS258;delete sel.ITNE233;drawO();drawG()">⇄ switch to ${alt?'ITCS258':'ITNE233'}</button>`:''} <span class=mut>${o.length} possible${sel[c]?' · picked '+pad(sel[c]):''}</span></h3><div class=chips>`+(o.length?o.map(s=>{const pr=P[c].includes(s.n),lt=c!='ARAB110'&&s.m.some(p=>p.e>900);
+return`<button class="chip${sel[c]==s.n?' on':''}${pr?'':' np'}" onclick="pick('${c}',${s.n})" onmouseenter="gh=S['${c}'].find(x=>x.n==${s.n});drawG()" onmouseleave="gh=null;drawG()">${pr?'★ ':''}${pad(s.n)} · ${s.w}<small class="${lt?'lt':''}">${s.m.map(p=>p.x).join(' | ')}</small></button>`}).join(''):'<span class=bad>No section fits without a clash — change an earlier pick.</span>')+'</div></div>'});
+opts.innerHTML=h}
+function pick(c,n){sel[c]=sel[c]==n?undefined:n;if(!sel[c])delete sel[c];gh=null;drawO();drawG()}
+function tab(n){rk.style.display=n==1?'':'none';exw.style.display=n==2?'':'none';t1.className=n==1?'on':'';t2.className=n==2?'on':''}
+renderRank();drawO();drawG();
+</script></body></html>
